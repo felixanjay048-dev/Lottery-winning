@@ -1,0 +1,9 @@
+w = 0.0          # Tebakan awal AI (target aslinya adalah 2)
+alpha = 0.1      # Learning rate (coba ganti ke 1.1 kalau mau lihat error-nya meledak!)
+
+for i in range(15):
+    error = (w - 2) ** 2        # 1. Hitung seberapa jauh tebakan dari target (2)
+    gradien = 2 * (w - 2)       # 2. Cari arah & kemiringan
+    w = w - (alpha * gradien)   # 3. Langkah memperbaiki tebakan (Gradient Descent)
+    
+    print(f"Langkah {i+1}: Tebakan w = {w:.3f} | Error = {error:.3f}")

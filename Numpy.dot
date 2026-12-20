@@ -2,6 +2,7 @@ import numpy as np    # it is an unofficial standard to use np for numpy
 
 w = np.array(1, 2, 3, 9, 10, 12, 14, 19, 20, 21)
 x = np.array(4, 5, 2, 3, 4, 5, 6, 1, 2, 3)
+b = 14
 
 f = np.dot(w, x) + b
 

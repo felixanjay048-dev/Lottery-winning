@@ -1,0 +1,12 @@
+import numpy as np
+
+P = int(input("Berikan modal awal: "))
+r = float(input("Berikan estimasi bunga: "))
+tahun = int(input("Berikan estimasi waktu: "))
+years = np.arange(0, tahun)  
+
+# Perhitungan vectorized untuk semua tahun sekaligus
+saldo = P * (1 + r / 100) ** years
+
+for th, s in zip(years, saldo):
+    print(f"Tahun {th:2d}: Rp{s:,.0f}")

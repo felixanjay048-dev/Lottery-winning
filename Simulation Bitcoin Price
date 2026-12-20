@@ -1,0 +1,20 @@
+import numpy as np
+
+np.random.seed(42)
+
+harga_awal = 95000.0
+hari = 30
+volatilitas = 0.04  # 4% fluktuasi harian
+
+# Return harian acak (distribusi normal)
+return_harian = np.random.normal(loc=0.001, scale=volatilitas, size=hari)
+
+# Simulasi harga
+harga = np.empty(hari + 1)
+harga[0] = harga_awal
+harga[1:] = harga_awal * np.cumprod(1 + return_harian)
+
+print(f"Harga awal : ${harga[0]:,.2f}")
+print(f"Harga akhir: ${harga[-1]:,.2f}")
+print(f"Min / Max  : ${harga.min():,.2f} / ${harga.max():,.2f}")
+print("5 hari pertama:", np.round(harga[:6], 2))

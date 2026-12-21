@@ -1,0 +1,46 @@
+import numpy as np
+
+produk = ["Kopi", "Teh", "Roti", "Susu"]
+penjualan = np.array([[12, 15, 14, 18, 20, 30, 28],
+                      [8, 10, 9, 11, 12, 16, 15],
+                      [20, 22, 19, 25, 24, 35, 32],
+                      [10, 11, 12, 10, 14, 18, 17]
+                      ])
+
+harga = np.array([[15000], [10000], [12000], [18000]])
+
+stok_awal = np.array([15000], [10000], [12000], [18000])
+target_mingguan = np.array([130, 80, 170, 95])
+
+pendapat_harian = penjualan * harga
+total_unit = penjualan.sum(axis=1)
+total_pendapatan = pendapatan_harian.sum(axis=1)
+
+rata_rata_harian = penjualan.sum(axis=1)
+hari_terlaris_idx = pendapatan_harian.sum(axis=0).argmax()
+
+sisa_stock = stock_awal - total_unit
+tercapai_target = total_unit >= target_mingguan
+perlu_restock = sisa_stock < 30
+
+min_u = total_unit.min()
+max_u = total_unit.max()
+
+skor_performa = (total_unit - min_u) / (max_u - min_u) * 100
+
+# 6. Output ringkasan
+print("=== RINGKASAN PER PRODUK ===")
+for i, nama in enumerate(produk):
+    print(
+        f"{nama:5s} | Unit: {total_unit[i]:3d} | "
+        f"Omzet: Rp{total_pendapatan[i]:9,d} | "
+        f"Sisa Stok: {sisa_stok[i]:3d} | "
+        f"Target: {'OK' if tercapai_target[i] else 'KURANG'} | "
+        f"Restock: {'YA' if perlu_restock[i] else 'TIDAK'} | "
+        f"Skor: {skor_performa[i]:5.1f}"
+    )
+
+print("\n=== RINGKASAN HARIAN ===")
+print("Rata-rata unit per hari (Hari 1-7):", np.round(rata_rata_harian, 1))
+print(f"Hari dengan omzet tertinggi: Hari ke-{hari_terlaris_idx + 1}")
+print(f"Total omzet mingguan: Rp{total_pendapatan.sum():,d}")

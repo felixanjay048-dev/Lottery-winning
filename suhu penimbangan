@@ -1,0 +1,10 @@
+import numpy as np 
+
+suhu = np.array([29, 31, 34, 36, 35, 30, 28, 33, 37, 32])
+
+status = np.where(suhu >= 35, "Panas", "Normal")
+hari_panas = np.sum(suhu >= 35)
+
+print(f"Rata-rata suhu: {round(suhu.mean(), 1)}")
+print(f"Jumlah hari panas: {hari_panas}")
+print(f"Status per hari: {status.tolist()}")

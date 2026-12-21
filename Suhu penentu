@@ -1,0 +1,16 @@
+import numpy as np
+
+suhu = np.arange(1, 100)
+hari_panas = np.where(suhu >= 35, "Panas", "Normal")
+hari_dingin = np.sum(suhu <= 10)
+
+print(f"Rata-rata suhu: {round(suhu.mean())}")
+print(f"Jumlah hari dingin (<= 10): {hari_dingin}")
+
+suhu_terakhir = suhu[-1]
+if suhu_terakhir >= 35:
+    print(f"Pendeteksi: Suhu {suhu_terakhir} adalah Panas!")
+elif suhu_terakhir <= 10:
+    print(f"Pendeteksi: Suhu {suhu_terakhir} adalah Dingin!")
+else:
+    print(f"Pendeteksi: Suhu {suhu_terakhir} gak dingin, dan gak panas!")

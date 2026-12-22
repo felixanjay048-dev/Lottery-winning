@@ -1,0 +1,29 @@
+import numpy as np
+
+rng = np.random.default_rng()
+
+tahun = int(input("Dev = Masukkan tahun: "))
+modal_awal = float(input("Dev = Masukkan modal awal: "))
+setoran_bulanan = float(input("Dev = Masukkan setoran bulanan: "))
+
+bulan = tahun * 12
+bunga_pct = float(input("Dev = Masukkan bunga (%): "))
+bobot = np.clip(bunga_pct / 100.0, 0.0, 0.6)
+
+mu = np.array([0.005, 0.01, 0.015, 0.02, 0.025, 0.03])
+sigma = np.array([0.02, 0.03, 0.04, 0.05, 0.06, 0.07])
+
+idx = rng.integers(0, len(mu), size=bulan)
+r = rng.normal(mu[idx], sigma[idx]) * bobot
+
+faktor = np.cumprod(1 + r)
+saldo_bulanan = modal_awal * faktor + np.cumsum(setoran_bulanan * faktor)
+
+saldo_akhir = saldo_bulanan[-1]
+total_setor = modal_awal + (setoran_bulanan * bulan)
+untung_rugi = saldo_akhir - total_setor
+
+print(f"Dev = Saldo akhir: {saldo_akhir:,.2f}")
+print(f"Dev = Total setoran: {total_setor:,.2f}")
+print(f"Dev = Rugi/Untung: {untung_rugi:,.2f}")
+

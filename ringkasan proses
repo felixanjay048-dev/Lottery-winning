@@ -1,0 +1,34 @@
+import numpy as np
+
+rng = np.random.default_rng(101)
+
+tinggi, lebar = 64, 64
+citra = rng.integers(low=40, high=190, size=(tinggi, lebar), dtype=np.uint8)
+
+citra[18:46, 18:46] = 220
+
+citra_float = citra.astype(np.float32)
+alpha = 1.25  
+beta = -15.0  
+
+citra_adj = np.clip(citra_float * alpha + beta, 0, 255).astype(np.uint8)
+
+ambang = 160
+mask_objek = citra_adj >= ambang
+citra_biner = np.where(mask_objek, 255, 0).astype(np.uint8)
+
+crop_tengah = citra_adj[16:48, 16:48]
+persen_area_terang = np.mean(mask_objek) * 100
+
+hist, batas_bin = np.histogram(citra_adj, bins=[0, 64, 128, 192, 256])
+
+print("=== Ringkasan Proses Citra (64x64) ===")
+print(f"Rata-rata awal   : {citra.mean():.2f}")
+print(f"Rata-rata sesudah: {citra_adj.mean():.2f}")
+print(f"Piksel terang    : {persen_area_terang:.2f}% dari total citra")
+print(f"Ukuran crop      : {crop_tengah.shape}")
+
+print("\n=== Histogram Piksel (Setelah Koreksi) ===")
+for i in range(len(hist)):
+    print(f"Rentang {batas_bin[i]:3d}-{batas_bin[i+1]-1:3d}: {hist[i]} piksel")
+

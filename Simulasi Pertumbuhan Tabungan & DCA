@@ -1,0 +1,11 @@
+import numpy as np 
+
+tahun = int(input("Berikan tahun: "))
+bulan = np.arange(1, tahun + 1)
+setoran = int(input("Berikan jumlah setoran per bulan: "))
+bunga = int(input("Berikan jumlah bunga per tahun (dalam persen): "))
+
+faktor = 1 + np.dot(bunga / 100, 1 / 12)
+saldo = setoran * ((faktor ** (bulan) - 1) / (faktor - 1))
+
+print(f"Saldo akhir setelah {tahun} tahun adalah {saldo}")

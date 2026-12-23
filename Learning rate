@@ -1,0 +1,43 @@
+import numpy as np
+
+x = np.array([
+    [1.0, 1.0],
+    [2.0, 2.0],
+    [3.0, 3.0],
+    [4.0, 4.0],
+    [4.0, 4.0],
+    [5.0, 5.0],
+])
+
+y = np.array([25, 50, 75, 100, 125, 150], dtype=float)
+
+x_mean = np.mean(x, axis=0)
+x_std = np.std(x, axis=0)
+x_norm = (x - x_mean) / x_std
+
+w = np.zeros((x.shape[1], 1))
+b = float(input("Berikan nilai bias: "))
+lr = float(input("Berikan nilai learning rate: "))
+epochs = int(input("Berikan nilai epoch: "))
+
+for i in range(epochs):
+    y_pred = np.dot(x_norm, w) + b
+    error = y_pred - y.reshape(-1, 1)
+
+    w_grad = np.dot(x_norm.T, error) / len(y)
+    b_grad = np.mean(error)
+
+    w -= lr * w_grad
+    b -= lr * b_grad
+
+    if i % 50 == 0:
+        loss = np.mean(error ** 2)
+        print(f"Epoch {i}, Loss: {loss:.2f}")
+
+tugas_baru = np.array([[6.0, 6.0]])
+tugas_baru_norm = (tugas_baru - x_mean) / x_std
+estimated_y = np.dot(tugas_baru_norm, w) + b
+
+print(f"Estimasi nilai y untuk tugas baru: {estimated_y[0][0]:.1f}")
+print(f"Bobot akhir:\n{w}")
+print(f"Bias akhir: {b:.2f}")

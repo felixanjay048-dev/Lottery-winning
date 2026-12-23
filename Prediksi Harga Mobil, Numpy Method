@@ -1,0 +1,25 @@
+import numpy as np
+
+def numpy_operations():
+    nama_mobil = input("Masukkan nama mobil: ")
+    harga_awal = int(input("Masukkan harga awal (angka): "))
+    kilometer = int(input("Masukkan kilometer: "))
+    tahun_pembuatan = int(input("Masukkan tahun pembuatan: "))
+
+    umur = max(0, 2026 - tahun_pembuatan)
+    faktor_tahun = max(0.1, 1 - umur * 0.05)
+    faktor_km = max(0.1, 1 - (kilometer / 100_000) * 0.1)
+
+    bobot_fitur = np.array([0.2, 0.15, 0.1, 0.25, 0.3])  # total = 1.0
+    prediksi_harga = harga_awal * faktor_tahun * faktor_km * np.sum(bobot_fitur)
+
+    return nama_mobil, prediksi_harga
+
+def gabungan():
+    
+    nama_mobil, prediksi_harga = numpy_operations()
+    return nama_mobil, prediksi_harga
+
+
+nama_mobil, prediksi_harga = gabungan()
+print(f"Maka Harga mobil {nama_mobil} Bekas, yang anda miliki adalah sebagai berikut: Rp {prediksi_harga:,.0f}")

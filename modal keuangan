@@ -1,0 +1,22 @@
+import numpy as np 
+
+def math():
+
+    modal = int(input("Berikan modal awal: "))
+    bunga = float(input("Berikan bunga per bulan (dalam persen): "))
+    tahun = int(input("Berikan jumlah tahun: "))
+
+    bulan = np.dot(tahun, 12)
+
+    bunga_bulanan = bunga / 100
+
+    gabungan = np.dot(modal, (1 + bunga_bulanan) ** bulan)
+
+    print(f"Modal awal: {modal}")
+    print(f"Bunga per bulan: {bunga}%")
+    print(f"Jumlah bulan: {bulan}")
+    print(f"Total modal setelah {bulan} bulan: {gabungan:.2f}")
+
+    return gabungan
+
+print(f"Total modal akhir, dan hasil: {math():.2f}")

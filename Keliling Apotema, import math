@@ -1,0 +1,17 @@
+import math
+
+def keliling_dari_apotema():
+
+        a = float(input("Dex: Masukkan panjang apotema: "))
+
+        sisi = (2.0 * a) / math.sqrt(3.0)
+        keliling = 6 * sisi
+
+        print(f"---> Jejak Hitung Dex <---")
+        print(f"Apotema (a): {a:.2f}")
+        print(f"Panjang sisi: {sisi:.4f}")
+        print(f"Keliling (6s): {keliling:.4f}")
+
+        return keliling
+
+print("Dex: Ini adalah pembulatan hasil: ", round(keliling_dari_apotema()))

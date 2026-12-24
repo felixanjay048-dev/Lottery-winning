@@ -1,0 +1,132 @@
+import random
+import tkinter as tk
+
+LEVELS = {
+    "Santai (1-50)": {"max_num": 50, "max_tries": 8, "bonus": 50},
+    "Normal (1-100)": {"max_num": 100, "max_tries": 7, "bonus": 100},
+    "Hardcore (1-500)": {"max_num": 500, "max_tries": 9, "bonus": 250},
+}
+
+SCORE_FILE = "highscore_guesser.txt"
+
+secret_number = 0
+tries_left = 0
+max_num = 100
+best_score = 0
+
+
+def load_best_score():
+    with open(SCORE_FILE, "a+", encoding="utf-8") as f:
+        f.seek(0)
+        raw = f.read().strip()
+        if raw.isdigit():
+            return int(raw)
+    return 0
+
+
+def save_best_score(score):
+    with open(SCORE_FILE, "w", encoding="utf-8") as f:
+        f.write(str(score))
+
+
+def start_new_game():
+    global secret_number, tries_left, max_num, best_score
+
+    cfg = LEVELS.get(level_var.get(), LEVELS["Normal (1-100)"])
+    max_num = cfg["max_num"]
+    tries_left = cfg["max_tries"]
+    secret_number = random.randint(1, max_num)
+    best_score = load_best_score()
+
+    guess_entry.delete(0, tk.END)
+    guess_entry.focus_set()
+    info_var.set(f"Tebak angka 1 - {max_num} | Sisa nyawa: {tries_left}")
+    hint_var.set("Mulai tebak! Petunjuk jarak akan muncul di sini.")
+    score_var.set(f"Skor Terbaik: {best_score}")
+
+
+def check_guess():
+    global tries_left, best_score
+
+    if tries_left <= 0:
+        hint_var.set("Ronde sudah selesai. Klik 'Main Lagi' untuk mulai lagi.")
+        return
+
+    text = guess_entry.get().strip()
+    if not text.isdigit():
+        hint_var.set("Masukkan angka bulat positif saja.")
+        return
+
+    guess = int(text)
+    if guess < 1 or guess > max_num:
+        hint_var.set(f"Angka harus di antara 1 sampai {max_num}.")
+        return
+
+    tries_left -= 1
+    diff = abs(secret_number - guess)
+
+    if guess == secret_number:
+        cfg = LEVELS[level_var.get()]
+        earned = cfg["bonus"] + (tries_left * 25)
+        if earned > best_score:
+            best_score = earned
+            save_best_score(best_score)
+
+        info_var.set(f"MENANG! Angkanya {secret_number}. Skor ronde ini: {earned}")
+        hint_var.set("Klik 'Main Lagi' untuk ronde baru.")
+        score_var.set(f"Skor Terbaik: {best_score}")
+        tries_left = 0
+        return
+
+    ratio = diff / max_num
+    if ratio <= 0.05:
+        temp = "SANGAT PANAS"
+    elif ratio <= 0.15:
+        temp = "Hangat"
+    elif ratio <= 0.35:
+        temp = "Dingin"
+    else:
+        temp = "Sangat Dingin"
+
+    direction = "terlalu kecil" if guess < secret_number else "terlalu besar"
+
+    if tries_left <= 0:
+        info_var.set(f"KALAH! Angka rahasianya adalah {secret_number}.")
+        hint_var.set("Kesempatan habis. Tekan 'Main Lagi' untuk coba lagi.")
+        return
+
+    info_var.set(f"Tebak angka 1 - {max_num} | Sisa nyawa: {tries_left}")
+    hint_var.set(f"Tebakanmu {direction} ({temp}).")
+    guess_entry.delete(0, tk.END)
+
+
+root = tk.Tk()
+root.title("Number Guesser GUI")
+root.geometry("460x290")
+
+level_var = tk.StringVar(value="Normal (1-100)")
+info_var = tk.StringVar()
+hint_var = tk.StringVar()
+score_var = tk.StringVar()
+
+tk.Label(root, text="Tingkat Kesulitan").pack(anchor="w", padx=16, pady=(12, 2))
+tk.OptionMenu(root, level_var, *LEVELS.keys(), command=lambda _: start_new_game()).pack(
+    fill="x", padx=16
+)
+
+tk.Label(root, textvariable=info_var, font=("Arial", 10, "bold")).pack(pady=(12, 4))
+
+guess_entry = tk.Entry(root, font=("Arial", 12), justify="center")
+guess_entry.pack(fill="x", padx=48, pady=4)
+guess_entry.bind("<Return>", lambda _event: check_guess())
+
+btn_row = tk.Frame(root)
+btn_row.pack(pady=8)
+tk.Button(btn_row, text="Tebak", width=12, command=check_guess).pack(side="left", padx=6)
+tk.Button(btn_row, text="Main Lagi", width=12, command=start_new_game).pack(side="left", padx=6)
+
+tk.Label(root, textvariable=hint_var, wraplength=420).pack(pady=(6, 4))
+tk.Label(root, textvariable=score_var, fg="gray").pack(pady=(4, 0))
+
+start_new_game()
+root.mainloop()

@@ -1,0 +1,221 @@
+import csv
+import tkinter as tk
+from datetime import datetime
+import numpy as np
+
+BASE_PRICES = {
+    "Toyota Corolla AE101": 95.0,
+    "Honda Civic EG6": 165.0,
+    "Nissan Skyline GTR R34": 1250.0,
+    "BMW E46": 180.0,
+    "Jetour T2": 580.0,
+}
+
+HISTORY_TXT = "riwayat_estimasi.txt"
+HISTORY_CSV = "riwayat_estimasi.csv"
+
+
+def fit_depreciation_model():
+    ages = np.array([0.0, 2.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0])
+    retention = np.array([1.00, 0.84, 0.68, 0.48, 0.35, 0.27, 0.22, 0.19])
+
+    w = 0.0
+    b = 1.0
+    lr = 0.002
+    epochs = 2500
+
+    for _ in range(epochs):
+        pred = w * ages + b
+        error = pred - retention
+        grad_w = np.mean(error * ages)
+        grad_b = np.mean(error)
+
+        w -= lr * grad_w
+        b -= lr * grad_b
+
+    return float(w), float(b)
+
+
+WEIGHT_AGE, BIAS_AGE = fit_depreciation_model()
+
+
+def transmission_get(transmission):
+    key = transmission.lower()
+    if key == "manual":
+        return 1.08
+    if key == "automatic":
+        return 1.00
+    return 0.96
+
+
+def get_condition_multiplier(condition):
+    multipliers = {
+        "Mint / Kolektor": 1.20,
+        "Bagus": 1.00,
+        "Perlu Perbaikan": 0.78,
+    }
+    return multipliers.get(condition, 1.0)
+
+
+def calculate_estimate(model_name, age_years, mileage_k, transmission, condition):
+    base = BASE_PRICES[model_name]
+    retention_raw = WEIGHT_AGE * age_years + BIAS_AGE
+    retention = max(0.12, min(1.05, retention_raw))
+
+    mileage_penalty = max(0.65, 1.0 - (mileage_k / 100.0) * 0.06)
+    trans_mult = transmission_get(transmission)
+    cond_mult = get_condition_multiplier(condition)
+
+    estimated_price = base * retention * mileage_penalty * trans_mult * cond_mult
+    low_price = estimated_price * 0.93
+    high_price = estimated_price * 1.07
+
+    return (
+        round(estimated_price, 2),
+        round(low_price, 2),
+        round(high_price, 2),
+        round(retention * 100, 1),
+    )
+
+
+def append_estimate_log(record_text, row_data):
+    with open(HISTORY_TXT, "a", encoding="utf-8") as file:
+        file.write(record_text + "\n")
+
+    with open(HISTORY_CSV, "a", newline="", encoding="utf-8") as csv_file:
+        writer = csv.writer(csv_file)
+        if csv_file.tell() == 0:
+            writer.writerow([
+                "waktu",
+                "model",
+                "usia_tahun",
+                "odometer_ribu_km",
+                "transmisi",
+                "kondisi",
+                "estimasi_juta",
+                "min_juta",
+                "max_juta",
+                "retensi_pct",
+            ])
+        writer.writerow(row_data)
+
+
+def on_calculate():
+    model_name = model_var.get()
+    age_text = age_entry.get().strip()
+    mileage_text = mileage_entry.get().strip()
+    transmission = trans_var.get()
+    condition = cond_var.get()
+
+    if not age_text.isdigit() or not mileage_text.isdigit():
+        result_var.set("Masukkan usia (tahun) dan odometer (ribu km) berupa angka bulat.")
+        return
+
+    age_years = int(age_text)
+    mileage_k = int(mileage_text)
+
+    price_juta, low_juta, high_juta, retention_pct = calculate_estimate(
+        model_name, age_years, mileage_k, transmission, condition
+    )
+
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+    summary = (
+        f"[{timestamp}] {model_name} | {age_years} th | {mileage_k}k km | "
+        f"{transmission} | {condition} => Est. Rp {price_juta:.2f} Juta "
+        f"(Rentang {low_juta:.2f}-{high_juta:.2f} Juta, Retensi: {retention_pct}%)"
+    )
+
+    result_var.set(
+        f"Estimasi: Rp {price_juta:.2f} Juta (Rentang: {low_juta:.2f} - {high_juta:.2f} Juta)\n"
+        f"Faktor retensi usia (NumPy): {retention_pct}%"
+    )
+
+    append_estimate_log(
+        summary,
+        [
+            timestamp,
+            model_name,
+            age_years,
+            mileage_k,
+            transmission,
+            condition,
+            price_juta,
+            low_juta,
+            high_juta,
+            retention_pct,
+        ],
+    )
+    refresh_history()
+
+
+def clear_history():
+    with open(HISTORY_TXT, "w", encoding="utf-8") as file:
+        file.write("")
+    with open(HISTORY_CSV, "w", newline="", encoding="utf-8") as csv_file:
+        writer = csv.writer(csv_file)
+        writer.writerow([
+            "waktu",
+            "model",
+            "usia_tahun",
+            "odometer_ribu_km",
+            "transmisi",
+            "kondisi",
+            "estimasi_juta",
+            "min_juta",
+            "max_juta",
+            "retensi_pct",
+        ])
+    refresh_history()
+    result_var.set("Riwayat TXT & CSV berhasil dikosongkan.")
+
+
+def refresh_history():
+    history_box.delete("1.0", tk.END)
+    with open(HISTORY_TXT, "a+", encoding="utf-8") as file:
+        file.seek(0)
+        content = file.read()
+        history_box.insert(tk.END, content)
+
+
+root = tk.Tk()
+root.title("Estimator Harga & Depresiasi Mobil")
+root.geometry("580x540")
+
+model_var = tk.StringVar(value=list(BASE_PRICES.keys())[0])
+trans_var = tk.StringVar(value="Manual")
+cond_var = tk.StringVar(value="Bagus")
+result_var = tk.StringVar(value="Isi data lalu klik Hitung & Simpan Estimasi.")
+
+tk.Label(root, text="Model Mobil").pack(anchor="w", padx=16, pady=(12, 2))
+tk.OptionMenu(root, model_var, *BASE_PRICES.keys()).pack(fill="x", padx=16)
+
+tk.Label(root, text="Usia Mobil (tahun)").pack(anchor="w", padx=16, pady=(8, 2))
+age_entry = tk.Entry(root)
+age_entry.insert(0, "10")
+age_entry.pack(fill="x", padx=16)
+
+tk.Label(root, text="Odometer (ribu km, misal 120 = 120.000 km)").pack(anchor="w", padx=16, pady=(8, 2))
+mileage_entry = tk.Entry(root)
+mileage_entry.insert(0, "120")
+mileage_entry.pack(fill="x", padx=16)
+
+tk.Label(root, text="Transmisi").pack(anchor="w", padx=16, pady=(8, 2))
+tk.OptionMenu(root, trans_var, "Manual", "Automatic", "CVT").pack(fill="x", padx=16)
+
+tk.Label(root, text="Kondisi").pack(anchor="w", padx=16, pady=(8, 2))
+tk.OptionMenu(root, cond_var, "Mint / Kolektor", "Bagus", "Perlu Perbaikan").pack(fill="x", padx=16)
+
+btn_frame = tk.Frame(root)
+btn_frame.pack(pady=12)
+tk.Button(btn_frame, text="Hitung & Simpan Estimasi", command=on_calculate).pack(side="left", padx=6)
+tk.Button(btn_frame, text="Hapus Riwayat", command=clear_history).pack(side="left", padx=6)
+
+tk.Label(root, textvariable=result_var, font=("Arial", 10, "bold")).pack(padx=16)
+
+tk.Label(root, text="Riwayat Tersimpan (TXT + CSV)").pack(anchor="w", padx=16, pady=(10, 2))
+history_box = tk.Text(root, height=9)
+history_box.pack(fill="both", expand=True, padx=16, pady=(0, 12))
+
+refresh_history()
+root.mainloop()
+

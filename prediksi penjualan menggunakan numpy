@@ -1,0 +1,29 @@
+import numpy as np 
+
+def simulasi_penjualan():
+
+    rng = np.random.default_rng()
+
+    tren_harian = rng.normal(1200, 1800, 365)    
+    offset = np.array([-150, 0, 220])
+    noise = rng.normal(0, 200, 365)
+
+    penjualan_harian = tren_harian + offset[0] + offset[1] + offset[2] + noise
+    return penjualan_harian
+
+def moving_average():
+    penjualan_harian = simulasi_penjualan()
+    window_size = 7
+    moving_avg = np.convolve(penjualan_harian, np.ones(window_size)/window_size, mode='valid')
+    return moving_avg
+
+def prediksi_linear():
+    penjualan_harian = simulasi_penjualan()
+    x = np.arange(len(penjualan_harian))
+    coeffs = np.polyfit(x, penjualan_harian, 1)
+    trend_line = np.polyval(coeffs, x)
+    return trend_line
+
+print(f"Simulasi Penjualan Harian: {simulasi_penjualan().mean():.0f}")
+print(f"Moving Average Penjualan: {moving_average().mean():.0f}")
+print(f"Prediksi Linear Penjualan: {prediksi_linear().mean():.0f}")

@@ -1,0 +1,33 @@
+import numpy as np 
+
+pengeluaran = np.array([], dtype=float)
+
+while True: 
+
+    print("n/ 1. Tambah | 2. Lihat | 3. Keluar")
+    pilih = int(input("Pilih: "))
+
+    if pilih == int(1):
+
+        nominal = float(input("Berikan angka nominal: "))
+        pengeluaran = np.append(pengeluaran, nominal)
+        print("Tersimpan")
+
+    if pilih == int(2):
+
+        if pengeluaran.size == 0:
+
+            print("Belum ada data.")
+
+        else:
+
+            print("Data: ", pengeluaran)
+            print(f"Total: RP {np.sum(pengeluaran):.0f}")
+            print(f"Rata-rata: RP {np.mean(pengeluaran):.0f}")
+
+    elif pilih == int(3):
+
+        print("Okay, kalau tidak terima kasih! ")
+        break
+
+    

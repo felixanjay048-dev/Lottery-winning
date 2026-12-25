@@ -1,0 +1,56 @@
+import numpy as np 
+
+nilai = np.array([], dtype=float)
+
+while True:
+
+    print("\n1. Tambah nilai | 2. Rekap | 3. Lulus (>= 75) | 4. Keluar")
+    pilih = int(input("Pilih: "))
+
+    if pilih == int(1):
+
+        angka = float(input("Masukkan nilai angka: "))
+
+        if 0 <= angka <= 100:
+
+            nilai = np.append(nilai, angka)
+            print("Mulai tersimpan!")
+
+        else:
+
+            print("Nilai Harus di antara 0 sampai 100")
+
+    elif pilih == int(2):
+
+        if nilai.size == int(0):
+
+            print("Belum ada nilai! ")
+
+        else:
+
+            print("Daftar nilai:", nilai)
+            print(f"Jumlah Siswa: {nilai.size}")
+            print(f"Rata-rata: {np.mean(nilai):.2f}")
+            print(f"Tertinggi: {np.max(nilai):.2f}")
+            print(f"Terendah     : {np.min(nilai):.2f}")
+
+    elif pilih == "3":
+
+        if nilai.size == 0:
+
+            print("Belum ada nilai.")
+
+        else:
+
+            lulus = nilai[nilai >= 75]
+            print(f"Lulus: {lulus.size} dari {nilai.size} siswa")
+            if lulus.size > 0:
+                print("Nilai lulus:", lulus)
+
+    elif pilih == "4":
+        
+        print("Selesai.")
+        break
+
+    else:
+        print("Pilihan tidak valid.") 

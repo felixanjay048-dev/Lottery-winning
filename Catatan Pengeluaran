@@ -1,0 +1,55 @@
+import numpy as np
+
+pengeluaran = np.array([], dtype=float)
+
+while True:
+    print("\n1. Tambah | 2. Lihat | 3. Cek Nomor | 4. Filter >= Nominal | 5. Keluar")
+    pilih = int(input("Pilih: "))
+
+    if pilih == 1:
+        nominal = float(input("Berikan angka nominal: "))
+        pengeluaran = np.append(pengeluaran, nominal)
+        print("Tersimpan")
+
+    elif pilih == 2:
+        if pengeluaran.size == 0:
+            print("Belum ada data.")
+        else:
+            print("Daftar pengeluaran:")
+            for i, nilai in enumerate(pengeluaran, start=1):
+                print(f"  {i}. RP {nilai:,.0f}")
+            print(f"Total     : RP {np.sum(pengeluaran):,.0f}")
+            print(f"Rata-rata : RP {np.mean(pengeluaran):,.0f}")
+            print(f"Median    : RP {np.median(pengeluaran):,.0f}")
+            print(f"Terbesar  : RP {np.max(pengeluaran):,.0f}")
+            print(f"Terkecil  : RP {np.min(pengeluaran):,.0f}")
+
+    elif pilih == 3:
+        if pengeluaran.size == 0:
+            print("Belum ada data.")
+        else:
+            no = int(input(f"Masukkan nomor (1-{pengeluaran.size}): "))
+            if 1 <= no <= pengeluaran.size:
+                print(f"Pengeluaran ke-{no}: RP {pengeluaran[no - 1]:,.0f}")
+            else:
+                print("Nomor tidak ditemukan.")
+
+    elif pilih == 4:
+        if pengeluaran.size == 0:
+            print("Belum ada data.")
+        else:
+            batas = float(input("Tampilkan pengeluaran >= RP: "))
+            hasil = pengeluaran[pengeluaran >= batas]
+            if hasil.size == 0:
+                print("Tidak ada pengeluaran yang memenuhi.")
+            else:
+                print("Hasil filter:", hasil)
+                print(f"Jumlah data : {hasil.size}")
+                print(f"Total filter: RP {np.sum(hasil):,.0f}")
+
+    elif pilih == 5:
+        print("Okay, kalau tidak terima kasih!")
+        break
+
+    else:
+        print("Pilihan tidak valid.")

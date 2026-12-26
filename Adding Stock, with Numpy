@@ -1,0 +1,27 @@
+import numpy as np 
+
+def main():
+
+    produk = np.array([], dtype=str)
+
+    while True:
+
+        tambahkan = input("Berikan Stock Barang: ")
+
+        if not tambahkan:
+
+            print("Harus menambahkan salah satu produk, yang ada tidak boleh kosong! ")
+
+            continue
+
+        produk = np.append(produk, tambahkan)
+
+        lagi = input("Apakah ada, yang mau di tambahkan lagi? (Ya / Tidak) ")
+
+        if lagi.lower() != "ya" or lagi.lower() == "iya":
+
+            break
+
+if  __name__ == "__main__":
+
+    main()

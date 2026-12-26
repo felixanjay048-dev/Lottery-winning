@@ -1,0 +1,38 @@
+import random
+import numpy as np 
+
+def main():
+
+    kandidat = np.arange(1, 10 + 1)
+
+    rahasia = int(input("Berikan angka tebakan: "))
+
+    percobaan = 0
+
+    print("Tebakan angka antara 1, sampai 10")
+
+    while True:
+
+        tebak = int(input("Berikan angka tebakan: "))
+
+        if not np.isin(tebak, kandidat):
+
+            print("Angka harus di rentang 1 sampai 10")
+            continue
+
+        percobaan += 1
+
+        if tebak < rahasia:
+
+            print("Terlalu Kecil, coba lagi!")
+
+        elif tebak > rahasia:
+
+            print("Terlalu Besar, coba lagi! ")
+
+        else:
+
+            print("Mantap, Anda berhasil menebak angka tersebut! ")
+            break
+
+main()

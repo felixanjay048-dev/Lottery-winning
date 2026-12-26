@@ -1,0 +1,39 @@
+import math
+
+
+def hitung_compound_interest(modal, bunga_tahunan, frekuensi_per_tahun, tahun):
+    r = bunga_tahunan / 100
+    base = 1 + (r / frekuensi_per_tahun)
+    exponent = frekuensi_per_tahun * tahun
+
+    # math.pow mengembalikan float (lebih eksplisit untuk operasi pangkat)
+    total = modal * math.pow(base, exponent)
+    bunga_didapat = total - modal
+    return total, bunga_didapat
+
+
+def hitung_waktu_target(modal, target, bunga_tahunan, frekuensi_per_tahun):
+    # Berapa tahun yang dibutuhkan agar modal mencapai target (pakai math.log)
+    r = bunga_tahunan / 100
+    tahun = math.log(target / modal) / (frekuensi_per_tahun * math.log(1 + r / frekuensi_per_tahun))
+    return tahun
+
+
+def main():
+    modal = 10_000_000       # Rp10.000.000
+    bunga_tahunan = 6.0        # 6% per tahun
+    frekuensi = 12             # dihitung bulanan
+    tahun = 5                  # 5 tahun
+
+    total, bunga = hitung_compound_interest(modal, bunga_tahunan, frekuensi, tahun)
+    print(f"Modal awal      : Rp{modal:,.0f}")
+    print(f"Total akhir     : Rp{total:,.0f}")
+    print(f"Keuntungan bunga: Rp{bunga:,.0f}")
+
+    target = 20_000_000
+    estimasi_tahun = hitung_waktu_target(modal, target, bunga_tahunan, frekuensi)
+    print(f"Estimasi capai Rp{target:,.0f}: {math.ceil(estimasi_tahun)} tahun ({estimasi_tahun:.2f} thn)")
+
+
+if __name__ == "__main__":
+    main()

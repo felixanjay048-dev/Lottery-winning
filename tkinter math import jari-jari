@@ -1,0 +1,35 @@
+import math
+import tkinter as tk
+from tkinter import messagebox
+
+
+def hitung_jari():
+    try:
+        jari_jari = float(entry_jari.get())
+        if jari_jari < 0:
+            raise ValueError("Jari-jari tidak boleh negatif")
+
+        luas = math.pi * math.pow(jari_jari, 2)
+        keliling = 2 * math.pi * jari_jari
+
+        label_hasil.config(
+            text=f"Dex: Luas = {round(luas)}\nDex: Keliling = {round(keliling)}"
+        )
+    except ValueError as e:
+        messagebox.showerror("Input Tidak Valid", str(e) or "Masukkan angka yang valid.")
+
+root = tk.Tk()
+root.title("Kalkulator Lingkaran")
+root.geometry("320x200")
+root.resizable(False, False)
+
+tk.Label(root, text="Berikan jari-jari:").pack(pady=(20, 5))
+entry_jari = tk.Entry(root, justify="center")
+entry_jari.pack(pady=5)
+
+tk.Button(root, text="Hitung", command=hitung_jari).pack(pady=10)
+
+label_hasil = tk.Label(root, text="", font=("Arial", 10, "bold"))
+label_hasil.pack(pady=5)
+
+root.mainloop()

@@ -1,0 +1,59 @@
+import numpy as np
+
+
+def generate_temperatures(days: int = 30, cities: int = 3, seed: int = 42) -> np.ndarray:
+    """Membuat data suhu harian (Celsius) berbentuk (cities, days) + beberapa anomali."""
+    rng = np.random.default_rng(seed)
+
+    t = np.linspace(0, 2 * np.pi, days)
+    seasonal = 28.0 + 2.5 * np.sin(t)
+    city_offsets = np.array([[0.0], [1.5], [-1.0]])  
+    noise = rng.normal(loc=0.0, scale=1.2, size=(cities, days))
+
+    temps = seasonal + city_offsets + noise
+
+    temps[0, 10] += 8.5
+    temps[1, 22] -= 9.0
+    return np.round(temps, 2)
+
+
+def analyze_temperatures(temps: np.ndarray, city_names: list[str]) -> None:
+    """Menghitung statistik, z-score, deteksi anomali, dan normalisasi min-max."""
+    # Statistik per kota (axis=1)
+    mean_per_city = temps.mean(axis=1, keepdims=True)
+    std_per_city = temps.std(axis=1, keepdims=True)
+    min_per_city = temps.min(axis=1)
+    max_per_city = temps.max(axis=1)
+
+    z_scores = (temps - mean_per_city) / np.where(std_per_city == 0, 1.0, std_per_city)
+    anomalies = np.abs(z_scores) > 2.5
+
+    city_min = temps.min(axis=1, keepdims=True)
+    city_max = temps.max(axis=1, keepdims=True)
+    denom = np.where((city_max - city_min) == 0, 1.0, city_max - city_min)
+    normalized = (temps - city_min) / denom
+
+    print("=== RINGKASAN SUHU HARIAN (°C) ===")
+    for i, name in enumerate(city_names):
+        anomaly_days = np.where(anomalies[i])[0] + 1  
+        print(
+            f"{name:12s} | Rata-rata: {mean_per_city[i, 0]:5.2f} | "
+            f"Min: {min_per_city[i]:5.2f} | Max: {max_per_city[i]:5.2f} | "
+            f"Hari anomali: {anomaly_days.tolist()}"
+        )
+
+
+    kernel = np.ones(3) / 3.0
+    moving_avg_city0 = np.convolve(temps[0], kernel, mode="valid")
+    print(f"\nMoving average 3-hari ({city_names[0]}, 5 nilai pertama): {np.round(moving_avg_city0[:5], 2)}")
+    print(f"Rentang normalisasi kota pertama: [{normalized[0].min():.2f}, {normalized[0].max():.2f}]")
+
+
+def main() -> None:
+    cities = ["Pekanbaru", "Jakarta", "Bandung"]
+    temps = generate_temperatures(days=30, cities=len(cities))
+    analyze_temperatures(temps, cities)
+
+
+if __name__ == "__main__":
+    main()

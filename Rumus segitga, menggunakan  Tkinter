@@ -1,0 +1,42 @@
+import tkinter as tk 
+import numpy as np
+from tkinter import messagebox, Entry, Button, Label
+
+def matematika():
+
+    luas = float(entry_luas.get())
+    tinggi = float(entry_tinggi.get())
+    rumus = 1/2 * np.dot(luas, tinggi)
+
+    if luas and tinggi == "":
+
+        messagebox.showinfo("Maaf tidak berhasil!", "Tolong coba sekali lagi!")
+
+    else:
+
+        messagebox.showinfo("Sudah berhasil", f"Ini adalah hasil nya: {rumus}")
+
+    return rumus
+
+windows = tk.Tk()
+windows.geometry("400x400")
+
+rumus_segitiga = Label(windows, text="RUMUS SEGITIGA", font=("Arial", 14, "bold"))
+rumus_segitiga.place(x=120, y=30)
+
+label_luas = Label(windows, text="BERIKAN TOTAL LUAS", font=("Arial", 12))
+label_luas.place(x=110, y=85)
+
+entry_luas = Entry(windows)
+entry_luas.place(x=135, y=105)
+
+label_tinggi = Label(windows, text="BERIKAN TOTAL TINGGI", font=("Arial", 12))
+label_tinggi.place(x=105, y=135)
+
+entry_tinggi = Entry(windows)
+entry_tinggi.place(x=135, y=155)
+
+tombol = Button(windows, text="OK", command=matematika)
+tombol.place(x=180, y=180)
+
+windows.mainloop()

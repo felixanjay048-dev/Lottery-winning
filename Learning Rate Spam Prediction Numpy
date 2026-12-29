@@ -1,0 +1,27 @@
+import numpy as np
+
+x = np.array([0, 1, 2, 5, 8, 10])
+y = np.array([0, 0, 0, 1, 1, 1])
+
+w = float(input("Berikan angka bobot nya: "))
+b = float(input("Berikan angka bias nya: "))
+lr = float(input("Berikan angka learning rate (0-1): "))
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+for i in range(1000):
+    z = w * x + b
+    pred_prob = sigmoid(z)
+    error = pred_prob - y
+
+    w -= lr * np.mean(error * x)
+    b -= lr * np.mean(error)
+
+email_baru = np.array([1, 4, 9])
+prob = sigmoid(w * email_baru + b)
+hasil = (prob >= 0.5).astype(int)
+
+for link, p, kelas in zip(email_baru, prob, hasil):
+    
+    print(f"Link: {link} | Peluang Spam: {p:.2f} | Kelas (y): {kelas}")

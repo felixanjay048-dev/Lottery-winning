@@ -1,0 +1,34 @@
+import math 
+import tkinter as tk 
+from tkinter import messagebox, Entry, Button, Label
+
+def math_calculate_money():
+
+    modal_awal = float(entry_modal_awal.get())
+    harian = int(entry_harian.get())
+
+
+    file_modal = modal_awal * math.pow(2, harian - 1)
+
+    messagebox.showinfo("Hasil Perhitungan", f"Total modal setelah {harian} hari adalah: Rp {file_modal:,.0f}")
+
+    return file_modal
+
+windows = tk.Tk()
+windows.geometry("400x400")
+
+label_modal_awal = Label(windows, text="Masukkan Modal Awal:")
+label_modal_awal.pack()
+
+entry_modal_awal = Entry(windows)
+entry_modal_awal.pack()
+
+label_harian = Label(windows, text="Masukkan Jumlah Hari:")
+label_harian.pack()
+entry_harian = Entry(windows)
+entry_harian.pack()
+
+button_hitung = Button(windows, text="HITUNG", command=math_calculate_money)
+button_hitung.pack()
+
+windows.mainloop()

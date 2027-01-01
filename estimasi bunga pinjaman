@@ -1,0 +1,37 @@
+import numpy as np
+import tkinter as tk
+from tkinter import messagebox, Entry, Button, Label
+
+def pinjam_uang():
+
+    pokok = float(entry_pokok.get())
+    hari = float(entry_lama.get())
+    bunga = float(entry_bunga.get())
+
+    total_majemuk = float(np.multiply(pokok, np.power(1.0 + bunga, hari)))
+    total_flat = float(pokok * (1.0 + bunga * hari))
+
+    messagebox.showinfo(
+        "Hasil",
+        f"Majemuk: Rp {total_majemuk:,.2f}\nFlat   : Rp {total_flat:,.2f}",
+    )
+
+windows = tk.Tk()
+windows.title("Pinjaman NumPy")
+windows.geometry("320x240")
+
+Label(windows, text="Pokok (Rp):").pack()
+entry_pokok = Entry(windows)
+entry_pokok.pack()
+
+Label(windows, text="Lama (hari):").pack()
+entry_lama = Entry(windows)
+entry_lama.pack()
+
+Label(windows, text="Bunga harian (desimal, misal 0.003):").pack()
+entry_bunga = Entry(windows)
+entry_bunga.pack()
+
+Button(windows, text="Hitung", command=pinjam_uang).pack(pady=12)
+
+windows.mainloop()

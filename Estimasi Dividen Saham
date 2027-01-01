@@ -1,0 +1,64 @@
+import tkinter as tk
+from tkinter import ttk
+import numpy as np
+
+
+def hitung():
+  harga, lot, dps, g, thn, pjk = (
+      float(e_harga.get()),
+      float(e_lot.get()),
+      float(e_dps.get()),
+      float(e_g.get()) / 100,
+      int(e_thn.get()),
+      float(e_pjk.get()) / 100,
+  )
+  lembar = lot * 100
+  t = np.arange(1, thn + 1)
+  dps_t = dps * np.power(1 + g, t - 1)
+  bersih = dps_t * lembar * (1 - pjk)
+
+  tree.delete(*tree.get_children())
+  for i, d, b in zip(t, dps_t, bersih):
+    tree.insert("", "end", values=(f"Thn {i}", f"{d:,.0f}", f"{b:,.0f}"))
+  lbl.config(
+      text=(
+          f"Yield: {dps/harga*100:.2f}% | Total Bersih: Rp {np.sum(bersih):,.0f}"
+      )
+  )
+
+
+r = tk.Tk()
+r.title("Dividen NumPy")
+
+fields = [
+    ("Harga", "5000"),
+    ("Lot", "10"),
+    ("DPS", "250"),
+    ("Growth %", "5"),
+    ("Tahun", "5"),
+    ("Pajak %", "10"),
+]
+entries = []
+for i, (k, v) in enumerate(fields):
+  tk.Label(r, text=k).grid(row=i, column=0, sticky="w", padx=6, pady=2)
+  e = tk.Entry(r, width=12)
+  e.insert(0, v)
+  e.grid(row=i, column=1, padx=6, pady=2)
+  entries.append(e)
+e_harga, e_lot, e_dps, e_g, e_thn, e_pjk = entries
+
+tk.Button(r, text="Hitung", command=hitung).grid(
+    row=6, column=0, columnspan=2, pady=6
+)
+lbl = tk.Label(r, text="Yield: - | Total Bersih: -")
+lbl.grid(row=7, column=0, columnspan=2)
+
+tree = ttk.Treeview(
+    r, columns=("t", "d", "b"), show="headings", height=5, columns_width=None
+)
+for col, txt in [("t", "Tahun"), ("d", "DPS"), ("b", "Bersih")]:
+  tree.heading(col, text=txt)
+  tree.column(col, width=90, anchor="e")
+tree.grid(row=8, column=0, columnspan=2, padx=6, pady=6)
+
+r.mainloop()

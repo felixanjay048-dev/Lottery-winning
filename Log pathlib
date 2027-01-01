@@ -1,0 +1,48 @@
+import csv
+import re
+from collections import Counter
+from pathlib import Path
+
+LOG_PATTERN = re.compile(r"\b(INFO|WARNING|ERROR)\b")
+
+
+class LogAnalyzer:
+    def __init__(self, log_file: str | Path) -> None:
+        self.log_file = Path(log_file)
+        self.log_counts: Counter[str] = Counter()
+
+    def analyze_logs(self) -> None:
+        if not self.log_file.exists():
+            raise FileNotFoundError(f"File log tidak ditemukan: {self.log_file}")
+
+        self.log_counts.clear()
+        with self.log_file.open("r", encoding="utf-8", errors="replace") as file:
+            for line in file:
+                match = LOG_PATTERN.search(line)
+                if match:
+                    log_level = match.group(1)
+                    self.log_counts[log_level] += 1
+
+    def save_results(self, output_file: str | Path) -> None:
+        out_path = Path(output_file)
+        with out_path.open("w", newline="", encoding="utf-8") as csvfile:
+            writer = csv.writer(csvfile)
+            writer.writerow(["Log Level", "Count"])
+            for log_level, count in sorted(self.log_counts.items()):
+                writer.writerow([log_level, count])
+
+
+if __name__ == "__main__":
+    log_path = Path("application.log")
+    if not log_path.exists():
+        log_path.write_text(
+            "2027-01-01 10:00:00 INFO Service started\n"
+            "2027-01-01 10:05:00 WARNING High memory\n"
+            "2027-01-01 10:10:00 ERROR Connection refused\n",
+            encoding="utf-8",
+        )
+
+    log_analyzer = LogAnalyzer(log_path)
+    log_analyzer.analyze_logs()
+    log_analyzer.save_results("log_summary.csv")
+    print("Selesai. Hasil disimpan ke log_summary.csv")
